@@ -89,7 +89,7 @@ export async function runTest(browser, test, { url, options, Grammar, folder, sh
     if (!why && states && !page.isClosed() && page.url().startsWith(url)) { // onde o teste acabou também tem de se ler e de caber: é onde aparecem erros e respostas que mais ninguém vê
       const mark = await page.evaluate(() => `${location.pathname} ${[...document.querySelectorAll("body *")].filter(e => __look.seen(e)).map(e => e.tagName + e.className + e.id).join()}`).catch(() => ""); if (mark && !states.has(mark)) { states.add(mark); const at = `/${page.url().slice(url.length).split(/[?#]/)[0]}`, put = l => l.forEach(f => met.push({ ...f, at }));
         if (options.check.includes("contrast")) for (const mode of ["light", "dark"]) { await page.emulateMedia({ colorScheme: mode }); await sleep(40); put((await page.evaluate(() => __look.contrast())).map(f => ({ ...f, mode }))); }
-        if (options.check.includes("phone")) { await page.setViewportSize({ width: 390, height: 844 }); await sleep(60); put(await page.evaluate(() => __look.wide())); } } }
+        if (options.check.includes("phone")) { await page.setViewportSize({ width: 390, height: 844 }); await sleep(60); if ((await page.evaluate(() => __look.wide())).length) await sleep(500); put(await page.evaluate(() => __look.wide())); /* se sai, espera-se que a página se arrume */ } } }
   } catch (e) { why = e instanceof Wrong ? e.message : short(e.message); }
   const out = { ok: !why, step: at, why, extra: why && at >= 0 ? [...new Set([...errors, ...consoles])].slice(0, 2) : [], urls: [...urls], met };
   if (why && shots) try { // só o bocado à volta do que falhou
