@@ -127,7 +127,7 @@ async function main() {
       const shots = path.join(RESULTS, "shots", `${test.name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").toLowerCase().slice(0, 40)}-${name}.jpg`), o = { url, options, Grammar, folder: HERE, say, patience }; ran++;
       const tries = [await runTest(browser, test, { ...o, shots, states })]; // falhou? repete, para saber se é a sério
       while (!tries.at(-1).ok && tries.length < 3 && failed.size < 4 && !(tries.length === 2 && tries[0].step === tries[1].step && tries[0].why === tries[1].why)) tries.push(await runTest(browser, test, o));
-      if (tries[0].ok && tries[0].met.length) { met.push(...tries[0].met); delete last[key]; continue; }
+      if (tries[0].ok && tries[0].met.length) { met.push(...tries[0].met.map(f => ({ ...f, after: test.name }))); delete last[key]; continue; }
       if (tries[0].ok) { await keep(key, def, tries[0].urls); continue; }
       delete last[key]; const at = tries[0], text = JSON.stringify([test.name, at.step, at.why]), into = tries.at(-1).ok ? shaky : failed;
       if (into.has(text)) into.get(text).browsers.push(name); else into.set(text, { ...at, test, browsers: [name], tries: tries.length });
@@ -137,7 +137,7 @@ async function main() {
       pages = Math.max(pages, got.count); many ||= got.full;
       for (const p of group(got.problems)) { const text = PROBLEM[p.code](p); if ((list.ignore ?? []).some(i => text.includes(i) || p.at === i)) continue; tellAt(text, p.at, name); }
     }
-    for (const p of group(met.splice(0).filter((p, i, all) => ![...found.keys()].some(t => t.includes(p.what)) && all.findIndex(o => o.what === p.what && o.mode === p.mode && o.code === p.code) === i))) { const text = PROBLEM[p.code](p); if ((list.ignore ?? []).some(i => text.includes(i) || p.at === i)) continue; tellAt(text, p.at, name); }
+    for (const p of group(met.splice(0).filter((p, i, all) => ![...found.keys()].some(t => t.includes(p.what)) && all.findIndex(o => o.what === p.what && o.mode === p.mode && o.code === p.code) === i))) { const text = `${PROBLEM[p.code](p)}, ${say(`no fim de “${p.after}”`, `at the end of “${p.after}”`)}`; if ((list.ignore ?? []).some(i => text.includes(i) || p.at === i)) continue; tellAt(text, p.at, name); }
     await browser.close();
   }
   close(); writeFileSync(book, JSON.stringify({ engine, items: last }));
