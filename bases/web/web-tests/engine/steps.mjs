@@ -1,4 +1,5 @@
 // Corre um teste: cada passo espera até 5 segundos pelo que precisa, e quando falha diz o que viu.
+import { existsSync } from "node:fs";
 import path from "node:path";
 import { look } from "./look.mjs";
 
@@ -53,7 +54,12 @@ export async function runTest(browser, test, { url, options, Grammar, folder, sh
     check: s => tick(s, true), uncheck: s => tick(s, false),
     press: s => page.keyboard.press(s.value).catch(e => { throw new Wrong(short(e.message)); }),
     async drag(s) { const [x, y] = await middle(await handle(s.target, "click")); await page.mouse.move(x, y); await page.mouse.down(); const [u, v] = s.by ? [x + s.by[0], y + s.by[1]] : await middle(await handle(s.to, "click")); await page.mouse.move((x + u) / 2, (y + v) / 2, { steps: 4 }); await page.mouse.move(u, v, { steps: 6 }); await page.mouse.up(); },
-    upload: async s => (await handle(s.target, "field", true)).setInputFiles(path.resolve(folder, s.value)).catch(e => { throw new Wrong(short(e.message)); }),
+    async upload(s) { // um campo de ficheiro, ou um botão que abre a janela de escolher
+      const file = path.resolve(folder, s.value); if (!existsSync(file)) throw new Wrong(say(`não há o ficheiro ${s.value} ao lado do tests.json`, `there is no file ${s.value} next to tests.json`));
+      const field = await where.evaluateHandle(w => { const f = __look.find(w, "field"); return [...f.shown, ...f.hidden].filter(e => e.type === "file")[w.nth - 1] ?? null; }, s.target);
+      if (field.asElement()) return field.asElement().setInputFiles(file).catch(e => { throw new Wrong(short(e.message)); });
+      const asked = page.waitForEvent("filechooser", { timeout: WAIT }).catch(() => null); await DO.click(s); const chooser = await asked; if (!chooser) throw new Wrong(say(`${s.target.css ?? quote(s.target.text)} não abriu a janela de escolher um ficheiro`, `${s.target.css ?? quote(s.target.text)} didn't open the file window`)); await chooser.setFiles(file);
+    },
     async see(s) {
       if (s.value === undefined) { await handle(s.target, "see"); return; }
       let now; const kind = s.target.css ? "see" : "field";

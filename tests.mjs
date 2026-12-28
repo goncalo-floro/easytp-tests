@@ -19,7 +19,7 @@ function load(file) {
 const put = (from, to) => cpSync(from, to, { recursive: true, filter: f => !/[\\/](node_modules|\.results)([\\/]|$)/.test(f.slice(BASE.length)) });
 const EXAMPLE = { speak: portuguese ? "pt" : "en", tests: [{ name: say("Abrir", "Open"), do: ["open /", say("see h1", "see h1")] }] };
 
-const { values, positionals: [command = "help", file, where] } = parseArgs({ allowPositionals: true, options: { help: { type: "boolean", short: "h" }, "no-github": { type: "boolean" } } });
+const { values, positionals: [command = "help", file, where] } = parseArgs({ allowPositionals: true, options: { help: { type: "boolean", short: "h" }, "no-github": { type: "boolean" }, base: { type: "string" }, name: { type: "string" } } });
 if (values.help || command === "help") console.log(readFileSync(path.join(ROOT, "GUIDE.md"), "utf8"));
 else if (command === "example") console.log(Export.text(EXAMPLE).trimEnd());
 else if (command === "check") { const list = load(file ?? "tests.json"); console.log(`OK: ${list.tests?.length ?? 0} ${say("testes", "tests")}`); }

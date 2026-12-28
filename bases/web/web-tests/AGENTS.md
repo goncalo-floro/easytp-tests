@@ -23,7 +23,7 @@ Cada passo é `palavra coisa`. A coisa é o texto que se vê, o nome de um campo
 |---|---|
 | `open /sobre.html`, `reload`, `back` | começa em `/` se não disseres nada |
 | `click`, `double`, `hover`, `check`, `uncheck` | `click Guardar (2) in #menu`: a segunda, dentro de #menu |
-| `type Campo = texto`, `choose Campo = opção`, `upload Campo = ficheiro.png`, `press Enter` | |
+| `type Campo = texto`, `choose Campo = opção`, `upload Campo ou botão = ficheiro.png`, `press Enter` | |
 | `drag A -> B`, `drag A by 80 0` | |
 | `see Texto`, `gone Texto`, `see #total = 12 €`, `count .card = 3`, `title Loja`, `address /en/` | cada teste precisa de pelo menos um |
 | `phone`, `computer`, `dark`, `light`, `language en`, `frame #jogo` (e `frame` para sair) | |

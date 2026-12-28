@@ -37,7 +37,7 @@ export function look() {
         const best = l => l.filter(seen).length ? l : [];
         let use = best(rank[0]).length ? rank[0] : best(rank[1]).length ? rank[1] : [];
         if (!use.length && kind !== "field") {
-          for (const e of all("*", root)) { if (/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|HEAD|TITLE|HTML|OPTION)$/.test(e.tagName)) continue; const t = low(e.innerText ?? ""); if (t && (what.exact ? t === wanted : holds(t, wanted))) rank[2].push(e); }
+          for (const e of all("*", root)) { if (/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|HEAD|TITLE|HTML|OPTION)$/.test(e.tagName)) continue; const t = low(e.matches("input:not([type=password], [type=hidden], [type=checkbox], [type=radio]), textarea") ? e.value : e.matches("select") ? e.selectedOptions[0]?.textContent : e.innerText ?? ""); if (t && (what.exact ? t === wanted : holds(t, wanted))) rank[2].push(e); }
           const got = new Set(rank[2]); use = rank[2].filter(e => ![...e.children].some(c => got.has(c))); // só o mais de dentro
         }
         (use.length ? use : [...rank[0], ...rank[1]]).forEach(push);
@@ -50,7 +50,7 @@ export function look() {
     const list = new Set();
     for (const root of roots(what.scope).length ? roots(what.scope) : [document]) {
       if (what.css) { for (const e of all("[id], [class]", root)) if (seen(e)) { if (e.id) list.add(`#${e.id}`); for (const c of e.classList) list.add(`.${c}`); } }
-      else for (const e of kind === "see" ? texts(root) : all(kind === "field" ? FIELD : CLICK, root)) if (seen(e)) for (const t of kind === "see" ? [clean(e.innerText)] : names(e).slice(0, 1)) if (t) list.add(t.length > 70 ? t.slice(0, 69) + "…" : t);
+      else for (const e of kind === "see" ? texts(root) : all(kind === "field" ? FIELD : CLICK, root)) if (seen(e)) for (const t of kind === "see" ? [clean(e.innerText ?? e.textContent)] : names(e).slice(0, 1)) if (t) list.add(t.length > 70 ? t.slice(0, 69) + "…" : t);
     }
     const scored = [...list].map(t => [alike(t, what.text), t]).sort((a, b) => b[0] - a[0]), close = scored.filter(s => s[0] > .3).slice(0, 3);
     return { close: close.length > 0, list: (close.length ? close : [...list].slice(0, 6).map(t => [0, t])).map(s => s[1]) };

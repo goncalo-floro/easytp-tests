@@ -25,7 +25,7 @@ const good = site("good", { tests: [
   { name: "Menu", do: ["click Sobre in #menu", "address /sobre", "title sobre a loja", "see 1998", "back", "see h1 = Loja de chá", "address /index.html"] },
   { name: "Lista", do: ["count .tea = 2", "gone Já está aberto", "click Abrir", "see Já está aberto", "gone A carregar"] },
   { name: "Bola", do: ["drag #ball by 80 0", "js ball.dataset.x === '80'"] },
-  { name: "Resto", do: ["phone", "dark", "frame Mapa", "click Longe", "see Perto", "frame", "upload Foto = tests.json", "see tests.json", "click Apagar", "see sim", "language fr-FR", "see #lang = fr-FR", "press Tab", "computer", "reload", "see Loja de chá"] }] });
+  { name: "Resto", do: ["phone", "dark", "frame Mapa", "click Longe", "see Perto", "frame", "upload Foto = tests.json", "see tests.json", "click Apagar", "see sim", "language fr-FR", "see #lang = fr-FR", "press Tab", "type Email = rita@x.pt", "see rita@x.pt", "upload Escolher = tests.json", "see #ok = tests.json", "computer", "reload", "see Loja de chá"] }] });
 let r = good.run(); assert.equal(r.code, 0, r.text); assert.match(r.text, /OK: 5\/5 testes, 2 páginas/);
 r = good.run(); assert.match(r.text, /5 sem mudanças/, r.text);
 appendFileSync(path.join(good.at, "sobre.html"), "<p>novo</p>"); r = good.run(); assert.match(r.text, /4 sem mudanças/, r.text);
