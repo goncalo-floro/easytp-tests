@@ -118,6 +118,7 @@ async function main() {
     await browser.close(); close(); console.log([...r.missed.slice(0, 12).map(c => `${say("NINGUÉM NOTOU", "NOBODY NOTICED")} ${c.file}: ${c.was}  →  ${c.now}`), ...(r.missed.length > 12 ? [`+${r.missed.length - 12}`] : []), say(`${r.done - r.missed.length} de ${r.done} estragos notados (de ${r.all} possíveis), ${Math.round((Date.now() - START) / 1000)} s`, `${r.done - r.missed.length} of ${r.done} breakages noticed (of ${r.all} possible), ${Math.round((Date.now() - START) / 1000)} s`)].join("\n")); return;
   }
   const browsers = full ? list.browsers ?? Grammar.BROWSERS : [only ?? list.browsers?.[0] ?? "chromium"], workers = Math.max(2, Math.min(8, availableParallelism() * 2)), failed = new Map(), shaky = new Map(), found = new Map(), states = new Set(), met = [], patience = site.folder ? 3000 : 5000; let ran = 0, old = 0, pages = 0, many = false;
+  const seenIn = new Map(), tellAt = (text, at, name) => { if (!found.has(text)) { found.set(text, new Set()); seenIn.set(text, new Set()); } found.get(text).add(at); seenIn.get(text).add(name); };
   for (const name of browsers) {
     let browser; try { browser = await launch(kit, name); } catch (e) { close(); stop(e.message.split("\n").slice(0, 3).join("\n")); }
     const queue = tests.filter(t => !t.browsers || t.browsers.includes(name));
@@ -134,16 +135,16 @@ async function main() {
     if (!words && checks.length) {
       const got = await crawl(browser, { url, list, checks, options, workers, safe: /^http:\/\/(localhost|127\.0\.0\.1|\[::1\])[:/]/.test(url), status: async to => (await get(to)).status, remember: async at => (await same(`${name} page ${at}`, checks.join()))?.data, keep: (at, data) => keep(`${name} page ${at}`, checks.join(), data.urls, data) });
       pages = Math.max(pages, got.count); many ||= got.full;
-      for (const p of group(got.problems)) { const text = PROBLEM[p.code](p); if ((list.ignore ?? []).some(i => text.includes(i) || p.at === i)) continue; if (!found.has(text)) found.set(text, new Set()); found.get(text).add(p.at); }
+      for (const p of group(got.problems)) { const text = PROBLEM[p.code](p); if ((list.ignore ?? []).some(i => text.includes(i) || p.at === i)) continue; tellAt(text, p.at, name); }
     }
-    for (const p of group(met.splice(0).filter((p, i, all) => ![...found.keys()].some(t => t.includes(p.what)) && all.findIndex(o => o.what === p.what && o.mode === p.mode && o.code === p.code) === i))) { const text = PROBLEM[p.code](p); if ((list.ignore ?? []).some(i => text.includes(i) || p.at === i)) continue; if (!found.has(text)) found.set(text, new Set()); found.get(text).add(p.at); }
+    for (const p of group(met.splice(0).filter((p, i, all) => ![...found.keys()].some(t => t.includes(p.what)) && all.findIndex(o => o.what === p.what && o.mode === p.mode && o.code === p.code) === i))) { const text = PROBLEM[p.code](p); if ((list.ignore ?? []).some(i => text.includes(i) || p.at === i)) continue; tellAt(text, p.at, name); }
     await browser.close();
   }
   close(); writeFileSync(book, JSON.stringify({ engine, items: last }));
   // ---------- a resposta, curta ----------
   const out = [], inside = b => b.length === browsers.length && b.length > 1 ? "" : browsers.length > 1 || b[0] !== "chromium" ? ` (${b.join(", ")})` : "", rel = f => path.relative(process.cwd(), f) || f;
   const tell = (word, f) => [`${word} ${f.test.name}${inside(f.browsers)}${f.step >= 0 ? `, ${say("passo", "step")} ${f.step + 1}: ${f.test.do[f.step]}` : `, ${say("erro na página", "error on the page")}`}`, `  ${f.why}`, ...f.extra.map(e => `  ${say("erro na página", "error on the page")}: ${e}`), ...(f.shot ? [`  ${say("imagem", "picture")}: ${rel(f.shot)}`] : [])].join("\n");
-  const bad = [...failed.values()].map(f => tell(say("FALHOU", "FAILED"), f)), wrong = [...found].map(([text, at]) => `${say("PÁGINA", "PAGE")} ${[...at].slice(0, 3).join(" ")}${at.size > 3 ? ` +${at.size - 3}` : ""}: ${text}`);
+  const bad = [...failed.values()].map(f => tell(say("FALHOU", "FAILED"), f)), wrong = [...found].map(([text, at]) => `${say("PÁGINA", "PAGE")} ${[...at].slice(0, 3).join(" ")}${at.size > 3 ? ` +${at.size - 3}` : ""}: ${text}${seenIn.get(text).size < browsers.length ? ` (${[...seenIn.get(text)].join(", ")})` : ""}`);
   out.push(...bad.slice(0, 10), ...(bad.length > 10 ? [`+${bad.length - 10}`] : []), ...wrong.slice(0, 30), ...(wrong.length > 30 ? [say(`+${wrong.length - 30} problemas em páginas`, `+${wrong.length - 30} page problems`)] : []), ...[...shaky.values()].map(f => tell(say(`ÀS VEZES FALHA (1 em ${f.tries})`, `FAILS SOMETIMES (1 in ${f.tries})`), f)));
   if (many) out.push(say("Só vi as primeiras 60 páginas", "Only looked at the first 60 pages"));
   const fine = !bad.length && !wrong.length, total = ran + old, time = `${Math.round((Date.now() - START) / 1000)} s`, part = [total && `${total - [...failed.values()].reduce((n, f) => n + f.browsers.length, 0)}/${total} ${say("testes", "tests")}${old ? ` (${old} ${say("sem mudanças", "unchanged")})` : ""}`, pages && `${pages} ${pages === 1 ? say("página", "page") : say("páginas", "pages")}`, browsers.join(" + "), time].filter(Boolean).join(", ");
