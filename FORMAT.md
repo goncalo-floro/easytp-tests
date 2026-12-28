@@ -1,6 +1,6 @@
 # The short file that describes the tests of a website
 
-Write only what people do on the site. Every page is already checked without writing anything: broken links, errors, pictures, phones, contrast in light and dark, text left unfilled or untranslated, and names for people who can't see.
+Write only what people do on the site. Every page is already checked without writing anything: broken links, errors, pictures, phones, contrast in light and dark, buttons that do nothing or are covered, menus that don't open or don't close, text left unfilled, untranslated or in another language, and names for people who can't see.
 
 ## Example
 
@@ -40,6 +40,8 @@ Each step is one word and then what it is about: the text people see, the name o
 | `see #total = 12 €`, `see Email = ana@example.com` | something must have exactly that text or value |
 | `gone Loading` | the text must not be there any more |
 | `count .card = 3` | how many there are |
+| `list .card = One \| Two` | it shows only these, in this order |
+| `on Send`, `off Send` | it can be used, or it can't |
 | `title Shop`, `address /en/` | the title contains it, and the address is that |
 | `phone`, `computer`, `dark`, `light`, `language fr` | how the page is seen |
 | `frame #game`, then `frame` alone to leave | what is inside a frame |
@@ -56,7 +58,7 @@ Each step is one word and then what it is about: the text people see, the name o
 | `language` | the language of the browser, such as `pt-PT` |
 | `site` | where the site is. Without it, it is found by itself |
 | `browsers` | which of `chromium`, `firefox` and `webkit`. All three without it |
-| `check` | which checks run on every page: `links`, `errors`, `pictures`, `phone`, `contrast`, `words`, `names`. All without it |
+| `check` | which checks run on every page: `links`, `errors`, `pictures`, `phone`, `contrast`, `words`, `names`, `buttons`. All without it |
 | `pages`, `skip` | pages that no link leads to, and pages to leave out, such as `/old/*` |
 | `ignore` | parts of error messages that don't matter on this site |
 | `motion` | `true` keeps animations on. They are off so that tests don't fail by chance |
@@ -66,3 +68,8 @@ Each step is one word and then what it is about: the text people see, the name o
 ## Good tests
 
 Few and useful: the two or three things that would be bad news if they stopped working, such as ordering, signing in or playing. Give each one a name that says what a person does. Keep each to one thing, so that a failure says what broke.
+
+- **Amounts:** just below a limit, exactly on it, and just above. Every option at least once.
+- **Forms:** empty, only spaces, and right.
+- **Searches:** capital letters, the middle of a word, nothing found, and clearing it brings everything back.
+- **What shows or hides:** hidden before, there after.

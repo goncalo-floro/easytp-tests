@@ -6,7 +6,7 @@ const VERB = () => ({
   click: [L("Carregar em", "Click"), L("Jogar", "Play")], double: [L("Carregar duas vezes em", "Double-click"), L("Jogar", "Play")], hover: [L("Passar o rato por", "Hover"), L("Menu", "Menu")],
   type: [L("Escrever em", "Type in"), L("Email", "Email"), "ana@exemplo.pt"], choose: [L("Escolher em", "Choose in"), L("País", "Country"), L("Portugal", "Portugal")], check: [L("Ligar", "Turn on"), L("Aceito", "I agree")], uncheck: [L("Desligar", "Turn off"), L("Aceito", "I agree")],
   press: [L("Tecla", "Key"), "Enter"], drag: [L("Arrastar", "Drag"), L("Peça", "Piece"), L("Caixa, ou 80 0", "Box, or 80 0")], upload: [L("Dar um ficheiro a", "Give a file to"), L("Foto", "Photo"), "foto.png"],
-  see: [L("Tem de se ver", "Must show"), L("Nível 1", "Level 1"), L("valor, se quiseres", "value, if you like")], gone: [L("Já não se pode ver", "Must be gone"), L("A carregar", "Loading")], count: [L("Quantos há de", "How many"), ".card", "3"], title: [L("O título tem", "The title has"), L("Loja", "Shop")], address: [L("O endereço é", "The address is"), "/sobre.html"],
+  see: [L("Tem de se ver", "Must show"), L("Nível 1", "Level 1"), L("valor, se quiseres", "value, if you like")], gone: [L("Já não se pode ver", "Must be gone"), L("A carregar", "Loading")], count: [L("Quantos há de", "How many"), ".card", "3"], list: [L("Mostra só isto, por esta ordem:", "Shows only this, in this order:"), ".card", L("Um | Dois", "One | Two")], on: [L("Dá para usar", "Can be used"), L("Enviar", "Send")], off: [L("Não dá para usar", "Can't be used"), L("Enviar", "Send")], title: [L("O título tem", "The title has"), L("Loja", "Shop")], address: [L("O endereço é", "The address is"), "/sobre.html"],
   phone: [L("Passar a telemóvel", "Switch to phone")], computer: [L("Passar a computador", "Switch to computer")], dark: [L("Modo escuro", "Dark mode")], light: [L("Modo claro", "Light mode")], language: [L("Língua do browser", "Browser language"), "en"],
   frame: [L("Entrar na moldura", "Go inside the frame"), "#jogo"], wait: [L("Esperar (milésimos)", "Wait (milliseconds)"), "500"], js: [L("Isto dá verdade (JavaScript)", "This is true (JavaScript)"), "document.title.length > 3"]
 });
@@ -17,7 +17,8 @@ const CHECK = () => ({
   phone: [L("Coisas que saem do telemóvel", "Things that stick out on a phone"), L("no telemóvel, table.precos sai 120 px para fora", "on a phone, table.prices sticks out 120 px")],
   contrast: [L("Texto que mal se lê, no claro e no escuro", "Text that is hard to read, light and dark"), L("mal se lê no escuro: p.nota (contraste 1.8)", "hard to read in the dark: p.note (contrast 1.8)")],
   words: [L("Textos por preencher ou traduzir", "Text left unfilled or untranslated"), L("por traduzir em /en/: “Vem conhecer a loja”", "not translated in /en/: “Vem conhecer a loja”")],
-  names: [L("Botões e imagens sem nome, para quem não vê", "Buttons and pictures without a name, for people who can't see"), L("imagem sem descrição (alt): logo.png", "picture without a description (alt): logo.png")]
+  names: [L("Botões e imagens sem nome, para quem não vê", "Buttons and pictures without a name, for people who can't see"), L("imagem sem descrição (alt): logo.png", "picture without a description (alt): logo.png")],
+  buttons: [L("Botões que não fazem nada e menus que não fecham", "Buttons that do nothing and menus that don't close"), L("carregar em “Mostrar telefone” não faz nada", "clicking “Show phone” does nothing")]
 });
 const IDEAS = () => [
   [L("Um botão funciona", "A button works"), [`click ${L("Jogar", "Play")}`, `see ${L("Nível 1", "Level 1")}`]],

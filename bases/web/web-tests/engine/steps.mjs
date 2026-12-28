@@ -7,15 +7,15 @@ export const WAIT = 5000;
 const quote = t => `“${t}”`, sleep = ms => new Promise(r => setTimeout(r, ms));
 class Wrong extends Error {}
 
-export async function context(browser, o) {
+export async function context(browser, o, patience = WAIT) {
   const it = await browser.newContext({ viewport: { width: 1280, height: 800 }, locale: o.language, colorScheme: o.dark ? "dark" : "light", reducedMotion: o.motion ? "no-preference" : "reduce", ignoreHTTPSErrors: true });
-  await it.addInitScript(look); it.setDefaultTimeout(WAIT);
+  await it.addInitScript(look); it.setDefaultTimeout(patience);
   return it;
 }
 const short = text => text.replace(/\u001b\[[\d;]*m/g, "").split("\n")[0].replace(/^\w*\.?\w+: /, "").slice(0, 160);
 
-export async function runTest(browser, test, { url, options, Grammar, folder, shots, say }) {
-  const urls = new Set(), errors = [], consoles = []; let ctx = await context(browser, options), page, where, opened = false, at = 0, shape = null, spot = null;
+export async function runTest(browser, test, { url, options, Grammar, folder, shots, say, patience = WAIT, states }) {
+  const urls = new Set(), errors = [], consoles = []; let ctx = await context(browser, options, patience), page, where, opened = false, at = 0, shape = null, spot = null;
   const start = async () => {
     page = await ctx.newPage(); where = page; if (shape) await page.setViewportSize(shape);
     page.on("pageerror", e => errors.push(short(String(e.message ?? e)))); page.on("console", m => { if (m.type() === "error" && !/^Failed to load resource/.test(m.text())) consoles.push(m.text().split("\n")[0].slice(0, 160)); });
@@ -25,7 +25,7 @@ export async function runTest(browser, test, { url, options, Grammar, folder, sh
   const go = async to => { opened = true; where = page; const full = /^https?:/.test(to) ? to : url + to.replace(/^\//, ""), r = await page.goto(full, { waitUntil: "load", timeout: 30000 }); if (r && r.status() >= 400) throw new Wrong(`${to}: ${r.status()}`); };
   /** Repete até dar, enquanto houver tempo. work devolve undefined enquanto não der. */
   const until = async (work, wrong) => {
-    const end = Date.now() + WAIT; let last;
+    const end = Date.now() + patience; let last;
     for (let pause = 30; ; pause = Math.min(250, pause * 1.6)) {
       try { const got = await work(); if (got !== undefined) return got; last = null; } catch (e) { if (e instanceof Wrong) throw e; if (page.isClosed()) throw e; last = e; }
       if (Date.now() > end) throw new Wrong(last && !/context was destroyed|navigat|detached/i.test(last.message) ? short(last.message) : await wrong());
@@ -68,6 +68,8 @@ export async function runTest(browser, test, { url, options, Grammar, folder, sh
     },
     gone: s => until(async () => (await find(s.target, "see")).shown ? undefined : true, async () => say(`${s.target.css ?? quote(s.target.text)} ainda se vê`, `${s.target.css ?? quote(s.target.text)} is still there`)),
     async count(s) { let n; await until(async () => { n = (await find(s.target, "see")).shown; return n === +s.value ? true : undefined; }, async () => say(`há ${n}`, `there are ${n}`)); },
+    async list(s) { const want = s.value.split("|").map(t => t.replace(/\s+/g, " ").trim()).filter(Boolean); let now = []; await until(async () => { now = await where.evaluate(w => __look.find(w, "see").shown.map(e => __look.value(e)), s.target); return now.length === want.length && now.every((t, i) => t === want[i]) ? true : undefined; }, async () => `${say("mostra", "it shows")} ${now.length ? now.slice(0, 8).map(t => t.slice(0, 40)).join(" | ") + (now.length > 8 ? ` +${now.length - 8}` : "") : say("nada", "nothing")}`); },
+    on: s => usable(s, true), off: s => usable(s, false),
     async title(s) { await until(async () => (await page.title()).toLowerCase().includes(s.value.toLowerCase()) || undefined, async () => `${say("o título é", "the title is")} ${quote(await page.title())}`); },
     async address(s) { const now = () => { const u = new URL(page.url()), full = page.url().startsWith(url) ? `/${page.url().slice(url.length)}` : page.url(); const plain = t => t.replace(/\/index\.html(?=$|[?#])/, "/"); return plain(/[?#]/.test(s.value) ? full : full.replace(/[?#].*$/, "") || u.pathname); }, wanted = s.value.replace(/\/index\.html(?=$|[?#])/, "/"); await until(async () => now() === wanted || undefined, async () => `${say("está em", "it is at")} ${now()}`); },
     phone: () => size({ width: 390, height: 844 }), computer: () => size({ width: 1280, height: 800 }),
@@ -78,13 +80,18 @@ export async function runTest(browser, test, { url, options, Grammar, folder, sh
     async js(s) { let got; await until(async () => { got = await where.evaluate(`(async () => (${s.value}))()`); return got ? true : undefined; }, async () => `${say("deu", "it gave")} ${String(JSON.stringify(got)).slice(0, 120)}`); }
   };
   async function tick(s, on) { const e = await handle(s.target, "field", true); if (await e.evaluate(n => n.checked ?? n.getAttribute("aria-checked") === "true") === on) return; const l = await e.evaluateHandle(n => __look.seen(n) ? n : n.labels?.[0] ?? n); await l.asElement().click().catch(x => { throw new Wrong(short(x.message)); }); }
-  let why = "";
+  async function usable(s, wanted) { await until(async () => { const h = await where.evaluateHandle(w => __look.find(w, "click").shown.concat(__look.find(w, "field").shown)[w.nth - 1] ?? null, s.target), e = h.asElement(); if (!e) return; spot = e; return await e.evaluate(n => !(n.matches(":disabled") || n.getAttribute("aria-disabled") === "true")) === wanted || undefined; }, async () => spot ? say(`${s.target.css ?? quote(s.target.text)} ${wanted ? "está desligado" : "dá para usar"}`, `${s.target.css ?? quote(s.target.text)} ${wanted ? "is disabled" : "can be used"}`) : missing(s.target, "click")); }
+  let why = ""; const met = [];
   try {
     await start();
     for (const [i, raw] of test.do.entries()) { const s = Grammar.parse(raw); at = i; spot = null; if (!opened && !["open", "phone", "computer", "dark", "light", "language"].includes(s.verb)) await go("/"); await DO[s.verb](s); }
     at = -1; if (options.check.includes("errors") && errors.length) why = errors[0];
+    if (!why && states && !page.isClosed() && page.url().startsWith(url)) { // onde o teste acabou também tem de se ler e de caber: é onde aparecem erros e respostas que mais ninguém vê
+      const mark = await page.evaluate(() => `${location.pathname} ${[...document.querySelectorAll("body *")].filter(e => __look.seen(e)).map(e => e.tagName + e.className + e.id).join()}`).catch(() => ""); if (mark && !states.has(mark)) { states.add(mark); const at = `/${page.url().slice(url.length).split(/[?#]/)[0]}`, put = l => l.forEach(f => met.push({ ...f, at }));
+        if (options.check.includes("contrast")) for (const mode of ["light", "dark"]) { await page.emulateMedia({ colorScheme: mode }); await sleep(40); put((await page.evaluate(() => __look.contrast())).map(f => ({ ...f, mode }))); }
+        if (options.check.includes("phone")) { await page.setViewportSize({ width: 390, height: 844 }); await sleep(60); put(await page.evaluate(() => __look.wide())); } } }
   } catch (e) { why = e instanceof Wrong ? e.message : short(e.message); }
-  const out = { ok: !why, step: at, why, extra: why && at >= 0 ? [...new Set([...errors, ...consoles])].slice(0, 2) : [], urls: [...urls] };
+  const out = { ok: !why, step: at, why, extra: why && at >= 0 ? [...new Set([...errors, ...consoles])].slice(0, 2) : [], urls: [...urls], met };
   if (why && shots) try { // só o bocado à volta do que falhou
     const b = spot && await spot.boundingBox().catch(() => null), view = page.viewportSize(), w = Math.min(640, view.width), h = Math.min(420, view.height), clip = b && b.y < view.height && b.y + b.height > 0 ? { x: Math.max(0, Math.min(view.width - w, b.x + b.width / 2 - w / 2)), y: Math.max(0, Math.min(view.height - h, b.y + b.height / 2 - h / 2)), width: w, height: h } : undefined;
     await page.screenshot({ path: shots, type: "jpeg", quality: 60, clip, timeout: 4000 }); out.shot = shots;

@@ -1,0 +1,7 @@
+<!DOCTYPE html><html lang="pt"><head><meta charset="utf-8"><title>Menus</title><meta name="viewport" content="width=device-width"><style>#c[data-open="0"],#a:not(.on),#b:not(.on),#d:not(.on){display:none}#d{opacity:0}#a a{color:#999;background:#fff}</style></head><body>
+<button aria-expanded="false" id="ba">Preso</button><nav id="a"><a href="index.html">Entrada pálida</a></nav>
+<button aria-expanded="false" id="bb">Mudo</button><div id="b">Coisa mudada</div>
+<button aria-expanded="false" id="bd">Invisível</button><div id="d">Não se vê</div>
+<button id="morto">Mostrar telefone</button><button id="vivo">Mostrar morada</button><p id="late" style="color:#bbb;background:#fff" hidden>Falta o nome</p><p>12 €</p><p>Os menus desta página estão estragados de propósito, para que os testes digam o que está mal em cada um. Não é para os arranjar.</p><p>231 000 000</p>
+<p>This is a line that was left in English for the people of the shop.</p>
+<script>const q=i=>document.getElementById(i);ba.onclick=()=>{q("a").classList.add("on");ba.setAttribute("aria-expanded",true)};bb.onclick=()=>q("b").classList.toggle("on");bd.onclick=()=>{q("d").classList.toggle("on");bd.setAttribute("aria-expanded",q("d").matches(".on"))};vivo.addEventListener("click",()=>{late.hidden=false})</script></body></html>

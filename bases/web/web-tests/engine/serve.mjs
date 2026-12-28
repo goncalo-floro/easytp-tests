@@ -21,9 +21,9 @@ function shell(command, cwd, quiet) {
   child.done = new Promise(r => { child.on("close", r); child.on("error", () => r(1)); });
   return child;
 }
-export async function open(site, root, say) {
+export async function open(site, root, say, change = null) { // change: { file, text } serve um ficheiro mexido, para experimentar os testes
   const given = site ?? guess(root), base = `/${(given.base ?? "").replace(/^\/|\/$/g, "")}/`.replace("//", "/");
-  if (given.build) {
+  if (given.build && !change) {
     const child = shell(given.build, root), code = await child.done;
     if (code) throw new Error(`${say("falhou", "failed")}: ${given.build}\n${brief(child.log)}`);
   }
@@ -47,7 +47,7 @@ export async function open(site, root, say) {
     const inside = url.startsWith(base) ? url.slice(base.length - 1) : null, file = inside && at(inside);
     if (file === "folder") return response.writeHead(301, { location: `${url}/` }).end();
     const lost = path.join(folder, "404.html"), body = file ?? (existsSync(lost) ? lost : null);
-    const data = body ? readFileSync(body) : Buffer.from("404"), type = body ? TYPES[path.extname(body).slice(1).toLowerCase()] ?? "application/octet-stream" : "text/plain", range = file && /^bytes=(\d+)-(\d*)$/.exec(request.headers.range ?? "");
+    const data = body ? change && path.resolve(body) === change.file ? Buffer.from(change.text) : readFileSync(body) : Buffer.from("404"), type = body ? TYPES[path.extname(body).slice(1).toLowerCase()] ?? "application/octet-stream" : "text/plain", range = file && /^bytes=(\d+)-(\d*)$/.exec(request.headers.range ?? "");
     if (range) { const from = +range[1], to = Math.min(range[2] ? +range[2] : Infinity, data.length - 1); return response.writeHead(206, { "content-type": type, "content-range": `bytes ${from}-${to}/${data.length}`, "accept-ranges": "bytes" }).end(data.subarray(from, to + 1)); }
     response.writeHead(file ? 200 : 404, { "content-type": type, "cache-control": "no-store" }).end(data);
   });

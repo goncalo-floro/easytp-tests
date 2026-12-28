@@ -7,11 +7,11 @@ globalThis.Grammar = (() => {
     click: { needs: ["target"], group: "do" }, double: { needs: ["target"], group: "do" }, hover: { needs: ["target"], group: "do" },
     type: { needs: ["target", "value"], group: "do" }, choose: { needs: ["target", "value"], group: "do" }, check: { needs: ["target"], group: "do" }, uncheck: { needs: ["target"], group: "do" },
     press: { needs: ["key"], group: "do" }, drag: { needs: ["target", "to"], group: "do" }, upload: { needs: ["target", "value"], group: "do" },
-    see: { needs: ["target"], may: "value", group: "see" }, gone: { needs: ["target"], group: "see" }, count: { needs: ["target", "number"], group: "see" }, title: { needs: ["text"], group: "see" }, address: { needs: ["text"], group: "see" },
+    see: { needs: ["target"], may: "value", group: "see" }, gone: { needs: ["target"], group: "see" }, count: { needs: ["target", "number"], group: "see" }, list: { needs: ["target", "value"], group: "see" }, on: { needs: ["target"], group: "see" }, off: { needs: ["target"], group: "see" }, title: { needs: ["text"], group: "see" }, address: { needs: ["text"], group: "see" },
     phone: { needs: [], group: "how" }, computer: { needs: [], group: "how" }, dark: { needs: [], group: "how" }, light: { needs: [], group: "how" }, language: { needs: ["text"], group: "how" },
     frame: { needs: [], may: "target", group: "how" }, wait: { needs: ["number"], group: "how" }, js: { needs: ["text"], group: "how" }
   };
-  const CHECKS = ["links", "errors", "pictures", "phone", "contrast", "words", "names"], BROWSERS = ["chromium", "firefox", "webkit"];
+  const CHECKS = ["links", "errors", "pictures", "phone", "contrast", "words", "names", "buttons"], BROWSERS = ["chromium", "firefox", "webkit"];
   const CSS = /^(?:css:|[#.][A-Za-z_-]|\[|(?:h[1-6]|main|nav|header|footer|body)$)/; // sem isto, procura-se pelo texto
 
   /** Uma coisa da página: { text, exact, css, nth, scope }. "Guardar" (2) in #menu é a segunda Guardar dentro de #menu. */
@@ -44,6 +44,7 @@ globalThis.Grammar = (() => {
       if (wants && !pair) return { problem: "value", verb };
       if (pair && !pair[0]) return { problem: "missing", verb };
       if (needs.includes("number") && !/^\d+$/.test(pair[1])) return { problem: "number", verb };
+      if (verb === "list" && !target(pair[0]).css) { const t = target(pair[0]); return { ...out, target: { ...t, css: t.text }, value: pair[1] }; } // uma lista é sempre CSS, mesmo só com li
       return { ...out, target: target(pair ? pair[0] : rest), ...(pair && { value: pair[1].replace(/^"(.*)"$/s, "$1") }) };
     }
     if (needs[0] === "number") return /^\d+$/.test(rest) ? { ...out, value: rest } : { problem: "number", verb };
@@ -88,7 +89,7 @@ globalThis.Grammar = (() => {
     });
     return out;
   }
-  const HOW = { type: "type Email = ana@x.pt", choose: "choose País = Portugal", count: "count .card = 3", upload: "upload Foto = foto.png", drag: "drag Peça -> Caixa", open: "open /sobre.html", click: "click Jogar", see: "see Nível 1", gone: "gone A carregar", press: "press Enter", wait: "wait 500" };
+  const HOW = { type: "type Email = ana@x.pt", choose: "choose País = Portugal", count: "count .card = 3", list: "list .card = Um | Dois", upload: "upload Foto = foto.png", drag: "drag Peça -> Caixa", open: "open /sobre.html", click: "click Jogar", see: "see Nível 1", gone: "gone A carregar", press: "press Enter", wait: "wait 500" };
   /** Um problema numa frase. say(pt, en) escolhe a língua. */
   function explain(p, say) {
     const how = HOW[p.verb] ? ` ${say("Assim:", "Like this:")} ${HOW[p.verb]}` : "";
@@ -98,7 +99,7 @@ globalThis.Grammar = (() => {
       url: () => say("falta o endereço, como http://localhost:5173", "the address is missing, like http://localhost:5173"), language: () => say("tem de ser um código, como pt-PT", "must be a code, like en-GB"),
       twice: () => say(`já há outro teste chamado “${p.got}”`, `there is another test called “${p.got}”`), steps: () => say("faltam os passos", "the steps are missing"),
       each: () => say('tem de ser uma lista, como ["/", "/sobre.html"] ou [{ "língua": "/en" }]', 'must be a list, like ["/", "/about.html"] or [{ "lang": "/en" }]'), hole: () => say(`falta o valor de ${p.got} em alguma linha`, `the value of ${p.got} is missing in some row`),
-      blind: () => say(`“${p.got}” não confirma nada. Junta um see, gone, count, title, address ou js`, `“${p.got}” doesn't confirm anything. Add a see, gone, count, title, address or js`),
+      blind: () => say(`“${p.got}” não confirma nada. Junta um see, gone, count, list, on, off, title, address ou js`, `“${p.got}” doesn't confirm anything. Add a see, gone, count, list, on, off, title, address or js`),
       empty: () => say("passo vazio", "empty step"), verb: () => `“${p.verb}” ${say("não é um passo. Há: ", "isn't a step. There is: ")}${p.can.join(", ")}`,
       extra: () => say(`${p.verb} não leva mais nada`, `${p.verb} takes nothing else`), missing: () => say(`${p.verb} precisa de saber em quê.`, `${p.verb} needs to know what.`) + how,
       value: () => say(`falta o “ = ” com o valor.`, `the “ = ” with the value is missing.`) + how, number: () => say("tem de ser um número.", "must be a number.") + how, drag: () => say("diz para onde.", "say where to.") + how
