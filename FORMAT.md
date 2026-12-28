@@ -15,6 +15,14 @@ Write only what people do on the site. Every page is already checked without wri
 }
 ```
 
+## The same test many times
+
+Write it once and add `each`. `{}` is replaced by each value. With a table, each row gives names to its values, used as `{book}` or `{total}`:
+
+```json
+{ "name": "{n} of {book}", "each": [{ "book": "Maps", "n": 1, "total": 19 }, { "book": "Maps", "n": 4, "total": 60 }], "do": ["open /order", "choose Book = {book}", "type Quantity = {n}", "see #total = {total} €"] }
+```
+
 ## Steps
 
 Each step is one word and then what it is about: the text people see, the name of a field, or a CSS selector such as `#total` or `.card`. Each step waits by itself for up to 5 seconds, so don't add waits. A test starts at the home page unless it opens another one.

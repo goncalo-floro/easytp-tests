@@ -39,7 +39,7 @@ function load() {
   try { list = JSON.parse(readFileSync(file, "utf8")); } catch (e) { stop(`tests.json: ${e.message}`); }
   if (["pt", "en"].includes(list?.speak)) speak = list.speak;
   const wrong = Grammar.problems(list); if (wrong.length) stop(wrong.map(p => Grammar.explain(p, say)).join("\n"));
-  return list;
+  return { ...list, ...(list.tests && { tests: list.tests.flatMap(Grammar.expand) }) };
 }
 /** O Playwright instala-se sozinho na primeira vez, e cada browser só quando faz falta. */
 async function playwright() {

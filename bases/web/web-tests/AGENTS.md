@@ -17,6 +17,13 @@ Uma falha já diz o passo, o que se viu e o mais parecido. Só abre a imagem ind
 { "name": "Pedir", "do": ["click Pedir", "type Email = ana@x.pt", "click Enviar", "see Obrigado"] }
 ```
 
+O mesmo em várias páginas ou línguas escreve-se **uma vez só**, com `each`:
+
+```json
+{ "name": "Menu em {}", "each": ["/", "/sobre.html", "/en/"], "do": ["phone", "open {}", "click Menu", "see #nav"] },
+{ "name": "Total {q} × {livro}", "each": [{ "livro": "Mapas", "q": 1, "total": 19 }, { "livro": "Mapas", "q": 4, "total": 60 }], "do": ["open /comprar", "choose Livro = {livro}", "type Quantidade = {q}", "see #total = {total} €"] }
+```
+
 Cada passo é `palavra coisa`. A coisa é o texto que se vê, o nome de um campo, ou CSS (`#id`, `.classe`). Cada passo espera sozinho até 5 segundos: não ponhas `wait`.
 
 | Passo | |

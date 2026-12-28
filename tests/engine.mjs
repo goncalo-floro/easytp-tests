@@ -31,6 +31,11 @@ r = good.run(); assert.match(r.text, /5 sem mudanças/, r.text);
 appendFileSync(path.join(good.at, "sobre.html"), "<p>novo</p>"); r = good.run(); assert.match(r.text, /4 sem mudanças/, r.text);
 assert.match(good.run("look", "/").text, /click: .*Enviar[\s\S]*type: Email \| País \(Portugal, França\)/);
 ok("site bom, e só repete o que mudou");
+{ const many = { tests: [{ name: "Ir a {}", each: ["/", "/sobre.html"], do: ["open {}", "see chá"] }, { name: "Conta", each: [{ a: "x", b: 2 }, { a: "y", b: 3 }], do: ["type {a} = 1", "count .{a} = {b}"] }] };
+  assert.deepEqual(many.tests.flatMap(Grammar.expand).map(t => [t.name, t.do[1]]), [["Ir a /", "see chá"], ["Ir a /sobre.html", "see chá"], ["Conta (x)", "count .x = 2"], ["Conta (y)", "count .y = 3"]]); assert.deepEqual(Grammar.problems(many), []);
+  for (const [test, code] of [[{ each: [] }, "each"], [{ each: [{ b: 1 }] }, "hole"], [{ each: ["1", "1"], name: "n {}", do: ["see {}"] }, "twice"], [{ each: [{ a: 1 }], do: ["count .x = {a}b", "see a"] }, "number"]]) assert.ok(Grammar.problems({ tests: [{ name: "n", do: ["see {a}"], ...test }] }).some(p => p.code === code), code);
+  assert.ok(Grammar.problems({ tests: [{ name: "a", do: ["see a"] }, { name: "a", do: ["see a"] }] }).filter(p => p.code === "twice").length === 1); }
+ok("each: um teste vale por muitos");
 
 const bad = site("bad", { tests: [{ name: "Jogar", do: ["click Jogar", "see Nível 1"] }, { name: "Comprar", do: ["click Comprar", "see Obrigado"] }, { name: "Partir", do: ["click Partir", "see Nível 10"] }, { name: "Morada", do: ["type Morada = x", "see x"] }] });
 r = bad.run(); assert.equal(r.code, 1);

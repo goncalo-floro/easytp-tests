@@ -51,6 +51,13 @@ globalThis.Grammar = (() => {
     return { ...out, value: verb === "js" ? rest : rest.replace(/^=\s*/, "").replace(/^"(.*)"$/s, "$1") };
   }
 
+  /** Um teste com "each" vira vários: { lang: "/en" } troca {lang} no nome e nos passos, e um texto sozinho troca {}. */
+  function expand(test) {
+    if (!Array.isArray(test?.each)) return [test];
+    const { each, ...one } = test, put = (text, row) => typeof text !== "string" ? text : text.replace(/\{([\p{L}\w]*)\}/gu, (all, k) => typeof row === "object" && row ? Object.hasOwn(row, k) ? String(row[k]) : all : k ? all : String(row)), marked = /\{[\p{L}\w]*\}/u.test(test.name ?? "");
+    return each.map(row => ({ ...one, name: marked ? put(test.name, row) : `${test.name} (${typeof row === "object" && row ? Object.values(row)[0] : row})`, ...(Array.isArray(test.do) && { do: test.do.map(s => put(s, row)) }) }));
+  }
+
   const isText = v => typeof v === "string" && Boolean(v.trim());
   /** O que está mal numa lista: [{ where, code, ... }]. Vazio quer dizer que se pode correr. */
   function problems(list) {
@@ -70,12 +77,14 @@ globalThis.Grammar = (() => {
     else (list.tests ?? []).forEach((test, i) => {
       const at = `tests[${i}]`;
       if (!test || typeof test !== "object" || Array.isArray(test)) return bad(at, "object");
-      known(test, at, ["name", "do", "browsers"]);
-      if (!isText(test.name)) bad(`${at}.name`, "text"); else if (list.tests.findIndex(t => t?.name === test.name) !== i) bad(`${at}.name`, "twice", { got: test.name });
+      known(test, at, ["name", "do", "browsers", "each"]);
+      if (test.each !== undefined && (!Array.isArray(test.each) || !test.each.length || test.each.some(r => r === null || Array.isArray(r) || !["string", "number", "object"].includes(typeof r)))) return bad(`${at}.each`, "each");
+      const rows = expand(test), missing = test.each ? rows.flatMap(t => [t.name, ...(Array.isArray(t.do) ? t.do : [])]).map(s => /\{[\p{L}\w]*\}/u.exec(s)?.[0]).find(Boolean) : null; if (missing) bad(`${at}.each`, "hole", { got: missing });
+      if (!isText(test.name)) bad(`${at}.name`, "text"); else { const all = list.tests.flatMap((t, k) => expand(t).map(x => [k, x?.name])), twice = rows.find((t, n) => all.some(([k, name]) => name === t.name && k !== i) || rows.findIndex(o => o.name === t.name) !== n); if (twice && list.tests.findIndex(t => expand(t).some(x => x?.name === twice.name)) <= i && (rows.length > 1 || list.tests.findIndex(t => expand(t).some(x => x?.name === twice.name)) !== i)) bad(`${at}.name`, "twice", { got: twice.name }); }
       if (test.browsers !== undefined && (!Array.isArray(test.browsers) || test.browsers.some(b => !BROWSERS.includes(b)))) bad(`${at}.browsers`, "choice", { got: String(test.browsers), can: BROWSERS });
       if (!Array.isArray(test.do) || !test.do.length) return bad(`${at}.do`, "steps");
-      test.do.forEach((step, n) => { const p = parse(step); if (p.problem) bad(`${at}.do[${n}]`, p.problem, { verb: p.verb, got: String(step), can: Object.keys(VERBS) }); });
-      if (!test.do.some(step => VERBS[parse(step).verb]?.group === "see" || parse(step).verb === "js")) bad(at, "blind", { got: test.name });
+      test.do.forEach((_, n) => { const [step, p] = rows.map(t => [t.do[n], parse(t.do[n])]).find(([, p]) => p.problem) ?? [test.do[n], {}]; if (p.problem) bad(`${at}.do[${n}]`, p.problem, { verb: p.verb, got: String(step), can: Object.keys(VERBS) }); });
+      if (!rows[0].do.some(step => VERBS[parse(step).verb]?.group === "see" || parse(step).verb === "js")) bad(at, "blind", { got: test.name });
     });
     return out;
   }
@@ -88,11 +97,12 @@ globalThis.Grammar = (() => {
       unknown: () => say("não existe. Há: ", "doesn't exist. There is: ") + p.can.join(", "), choice: () => `“${p.got}” ${say("não existe. Há: ", "doesn't exist. There is: ")}${p.can.join(", ")}`,
       url: () => say("falta o endereço, como http://localhost:5173", "the address is missing, like http://localhost:5173"), language: () => say("tem de ser um código, como pt-PT", "must be a code, like en-GB"),
       twice: () => say(`já há outro teste chamado “${p.got}”`, `there is another test called “${p.got}”`), steps: () => say("faltam os passos", "the steps are missing"),
+      each: () => say('tem de ser uma lista, como ["/", "/sobre.html"] ou [{ "língua": "/en" }]', 'must be a list, like ["/", "/about.html"] or [{ "lang": "/en" }]'), hole: () => say(`falta o valor de ${p.got} em alguma linha`, `the value of ${p.got} is missing in some row`),
       blind: () => say(`“${p.got}” não confirma nada. Junta um see, gone, count, title, address ou js`, `“${p.got}” doesn't confirm anything. Add a see, gone, count, title, address or js`),
       empty: () => say("passo vazio", "empty step"), verb: () => `“${p.verb}” ${say("não é um passo. Há: ", "isn't a step. There is: ")}${p.can.join(", ")}`,
       extra: () => say(`${p.verb} não leva mais nada`, `${p.verb} takes nothing else`), missing: () => say(`${p.verb} precisa de saber em quê.`, `${p.verb} needs to know what.`) + how,
       value: () => say(`falta o “ = ” com o valor.`, `the “ = ” with the value is missing.`) + how, number: () => say("tem de ser um número.", "must be a number.") + how, drag: () => say("diz para onde.", "say where to.") + how
     })[p.code]();
   }
-  return { VERBS, CHECKS, BROWSERS, parse, target, problems, explain };
+  return { expand, VERBS, CHECKS, BROWSERS, parse, target, problems, explain };
 })();

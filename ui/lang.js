@@ -170,6 +170,7 @@ globalThis.TEXTS = {
   "Quase nunca é preciso mexer": ["Casi nunca hace falta tocarlo", "Presque jamais besoin d'y toucher", "Hier musst du fast nie etwas ändern"],
   "Descobre sozinho onde está o site. Muda só se não o encontrar.": ["Descubre solo dónde está el sitio. Cámbialo solo si no lo encuentra.", "Il trouve tout seul où est le site. Change seulement s'il ne le trouve pas.", "Findet die Website von selbst. Ändere es nur, wenn sie nicht gefunden wird."],
   "Põe as duas pastas que lá estão dentro da pasta do teu projeto.": ["Pon las dos carpetas que hay dentro en la carpeta de tu proyecto.", "Mets les deux dossiers qu'il contient dans le dossier de ton projet.", "Lege die beiden Ordner darin in deinen Projektordner."],
+  "Corre {n} vezes. Em cada uma, o que está entre chavetas muda: {what}": ["Se ejecuta {n} veces. En cada una cambia lo que está entre llaves: {what}", "Se lance {n} fois. À chaque fois, ce qui est entre accolades change : {what}", "Läuft {n} Mal. Jedes Mal ändert sich, was in Klammern steht: {what}"],
   "Esse nome não serve para uma pasta. Tira os pontos das pontas e os símbolos < > : \" / \\ | ? *": ["Ese nombre no sirve para una carpeta. Quita los puntos de los extremos y los símbolos < > : \" / \\ | ? *", "Ce nom ne convient pas à un dossier. Enlève les points aux extrémités et les symboles < > : \" / \\ | ? *", "Dieser Name geht nicht für einen Ordner. Entferne Punkte am Anfang und Ende und die Zeichen < > : \" / \\ | ? *"]
 };
 /** O texto na língua pedida. vars troca {n} e {name} pelo que valem. */

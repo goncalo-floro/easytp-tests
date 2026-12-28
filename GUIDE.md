@@ -38,4 +38,6 @@ comando 2>&1 | node tests.mjs short     # encurta qualquer registo: testes, comp
 }
 ```
 
+O mesmo teste em várias páginas, línguas ou contas escreve-se uma vez só, com `each`: `{ "name": "Menu em {}", "each": ["/", "/en/"], "do": ["phone", "open {}", "click Menu", "see #nav"] }`. Numa tabela, cada linha é `{ "livro": "Mapas", "total": 60 }` e usa-se `{livro}`.
+
 Tudo é opcional. `site` descobre-se sozinho; também pode ser `{"build": "npm run build", "folder": "dist"}`, `{"start": "npm run dev", "url": "http://localhost:5173"}` ou `{"url": "https://..."}`, e `base` é o caminho no GitHub Pages, como `/projeto/`. `browsers` escolhe entre chromium, firefox e webkit. `check` escolhe as verificações: links, errors, pictures, phone, contrast, words, names. `pages` junta páginas a que nenhuma ligação leva, `skip` salta páginas, `ignore` cala mensagens. `language` é a língua do browser, e `motion: true` liga as animações, que estão desligadas para os testes não falharem ao acaso.
