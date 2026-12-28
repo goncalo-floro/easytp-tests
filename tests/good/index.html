@@ -1,0 +1,7 @@
+<!DOCTYPE html><html lang="pt"><head><meta charset="utf-8"><title>Loja de chá</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="style.css"></head><body>
+<nav id="menu"><a href="/">Início</a> <a href="sobre">Sobre</a> <a href="#fim">Contactos</a></nav><h1>Loja de chá</h1>
+<form onsubmit="event.preventDefault();ok.textContent='Obrigado, '+email.value+' ('+pais.value+')'+(news.checked?' com novidades':'')"><label>Email <input id="email" type="email"></label><label>País <select id="pais"><option value="pt">Portugal</option><option value="fr">França</option></select></label><label><input type="checkbox" id="news" style="opacity:0;position:absolute"> Quero novidades</label><button>Enviar</button></form><p id="ok"></p>
+<ul><li class="tea">Verde</li><li class="tea">Preto</li><li class="tea" hidden>Branco</li></ul><button onclick="this.nextElementSibling.hidden=false;setTimeout(()=>wait.remove(),400)">Abrir</button><p id="aviso" hidden>Já está aberto</p><p id="wait">A carregar</p>
+<div id="ball" style="width:40px;height:40px;background:#a33;color:#fff;position:relative;touch-action:none">bola</div><iframe title="Mapa" srcdoc="<button onclick=&quot;this.textContent='Perto'&quot;>Longe</button>"></iframe>
+<input type="file" id="foto" aria-label="Foto" onchange="ok.textContent=this.files[0].name"><button onclick="ok.textContent=confirm('Sim?')?'sim':'não'">Apagar</button><p id="lang"></p><p id="fim">Fim</p>
+<script src="app.js"></script></body></html>

@@ -1,0 +1,1 @@
+lang.textContent=navigator.language;let from=null;ball.onpointerdown=e=>{from=e.clientX;ball.setPointerCapture(e.pointerId)};ball.onpointermove=e=>{if(from!==null)ball.dataset.x=Math.round(e.clientX-from)};ball.onpointerup=()=>{from=null}

@@ -1,0 +1,12 @@
+{
+  "speak": "pt",
+  "language": "pt-PT",
+  "tests": [
+    {"name":"Fazer um teste","do":["click Clica para continuar","click Clica para continuar","click Clica para continuar","click Clica para continuar","gone Clica para continuar","click Juntar um teste","click O menu no telemóvel","count .line = 3","see Nome do teste = O menu no telemóvel","count .stop = 4","click Juntar um passo","count .stop = 5","type Em quê (4) = Olá","click Desfazer","click Tirar este passo (2)","count .stop = 4","wait 2000","reload","see Nome do teste = Um botão funciona","count .line = 3"]},
+    {"name":"Experimentar","do":["click Clica para continuar","click Clica para continuar","click Clica para continuar","click Clica para continuar","gone Clica para continuar","click Experimentar","count .stop.done = 2","see Nível 1 in .mock"]},
+    {"name":"Ficheiro que não dá","do":["click Clica para continuar","click Clica para continuar","click Clica para continuar","click Clica para continuar","gone Clica para continuar","click Abrir ou recomeçar","type O texto dos testes = {\"tests\":[{\"name\":\"x\",\"do\":[\"clik y\"]}]}","click Abrir o texto colado","see Os teus testes continuam como estavam","click Voltar aos meus testes","count .line = 2"]},
+    {"name":"Colar o que uma IA escreveu","do":["click Clica para continuar","click Clica para continuar","click Clica para continuar","click Clica para continuar","gone Clica para continuar","click Abrir ou recomeçar","type O texto dos testes = Aqui está: {\"site\":{\"url\":\"https://exemplo.pt\"},\"tests\":[{\"name\":\"Ver\",\"do\":[\"see Olá\"]}]}","click Abrir o texto colado","count .line = 1","click O teu site","click Clica para continuar","see Endereço = https://exemplo.pt","click Uma pasta","see Pasta = public"]},
+    {"name":"Avisa antes de exportar","do":["click Clica para continuar","click Clica para continuar","click Clica para continuar","click Clica para continuar","gone Clica para continuar","type Em quê = ","click Exportar","see passo 1","see precisa de saber em quê"]},
+    {"name":"Em inglês","do":["language en-GB","open /","see Each test is a line"]}
+  ]
+}

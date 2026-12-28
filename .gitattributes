@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.woff2 binary
+/tests export-ignore
+/making export-ignore
+/demo export-ignore

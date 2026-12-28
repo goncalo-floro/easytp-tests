@@ -1,0 +1,5 @@
+{
+  "tests": [
+    {"name":"Abrir","do":["open /","see h1"]}
+  ]
+}
