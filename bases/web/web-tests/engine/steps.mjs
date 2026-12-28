@@ -14,10 +14,10 @@ export async function context(browser, o, patience = WAIT) {
 }
 const short = text => text.replace(/\u001b\[[\d;]*m/g, "").split("\n")[0].replace(/^\w*\.?\w+: /, "").slice(0, 160);
 
-export async function runTest(browser, test, { url, options, Grammar, folder, shots, say, patience = WAIT, states }) {
-  const urls = new Set(), errors = [], consoles = []; let ctx = await context(browser, options, patience), page, where, opened = false, at = 0, shape = null, spot = null;
+export async function runTest(browser, test, { url, options, Grammar, folder, shots, say, patience = WAIT, states, desk }) {
+  const urls = new Set(), errors = [], consoles = []; const again = desk?.page && !desk.page.isClosed() ? desk : null; let ctx = again ? desk.ctx : await context(browser, options, patience), page, where, opened = false, at = 0, shape = null, spot = null;
   const start = async () => {
-    page = await ctx.newPage(); where = page; if (shape) await page.setViewportSize(shape);
+    page = again && again.page && ctx === again.ctx ? again.page : await ctx.newPage(); where = page; if (shape) await page.setViewportSize(shape);
     page.on("pageerror", e => errors.push(short(String(e.message ?? e)))); page.on("console", m => { if (m.type() === "error" && !/^Failed to load resource/.test(m.text())) consoles.push(m.text().split("\n")[0].slice(0, 160)); });
     page.on("dialog", d => d.accept().catch(() => {}));
     page.on("response", r => { if (!r.url().startsWith(url)) return; const to = r.url().slice(url.length).split("#")[0]; if (r.status() >= 400 && !/favicon\.ico$/.test(to)) consoles.push(`/${to}: ${r.status()}`); if (r.request().method() === "GET") urls.add(to); });
@@ -96,6 +96,11 @@ export async function runTest(browser, test, { url, options, Grammar, folder, sh
     const b = spot && await spot.boundingBox().catch(() => null), view = page.viewportSize(), w = Math.min(640, view.width), h = Math.min(420, view.height), clip = b && b.y < view.height && b.y + b.height > 0 ? { x: Math.max(0, Math.min(view.width - w, b.x + b.width / 2 - w / 2)), y: Math.max(0, Math.min(view.height - h, b.y + b.height / 2 - h / 2)), width: w, height: h } : undefined;
     await page.screenshot({ path: shots, type: "jpeg", quality: 60, clip, timeout: 4000 }); out.shot = shots;
   } catch { /* sem imagem */ }
+  out.again = Boolean(again);
+  // Abrir uma janela nova custa mais do que o teste. Se correu bem, limpa-se tudo o que o site guardou e usa-se a mesma no seguinte
+  if (desk) { desk.page = null; if (!why && !test.do.some(s => /^(language|frame)\b/.test(s)) && ctx.pages().length === 1) try {
+    page.removeAllListeners(); await page.evaluate(async () => { localStorage.clear(); sessionStorage.clear(); for (const d of await indexedDB.databases?.() ?? []) indexedDB.deleteDatabase(d.name); for (const k of await globalThis.caches?.keys() ?? []) await caches.delete(k); for (const r of await navigator.serviceWorker?.getRegistrations() ?? []) await r.unregister(); }); await ctx.clearCookies(); await page.goto("about:blank"); await page.emulateMedia({ colorScheme: "light", reducedMotion: options.motion ? "no-preference" : "reduce" }); await page.setViewportSize({ width: 1280, height: 800 }); Object.assign(desk, { ctx, page }); return out;
+  } catch { /* fecha-se, e o seguinte abre outra */ } }
   await ctx.close().catch(() => {});
   return out;
 }

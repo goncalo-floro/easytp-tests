@@ -122,10 +122,10 @@ async function main() {
   for (const name of browsers) {
     let browser; try { browser = await launch(kit, name); } catch (e) { close(); stop(e.message.split("\n").slice(0, 3).join("\n")); }
     const queue = tests.filter(t => !t.browsers || t.browsers.includes(name));
-    await Promise.all(Array.from({ length: workers }, async () => { for (let test; test = queue.shift();) {
+    await Promise.all(Array.from({ length: workers }, async () => { const desk = {}; for (let test; test = queue.shift();) {
       const key = `${name} ${test.name}`, def = JSON.stringify(test.do); if (!words && await same(key, def)) { old++; continue; }
       const shots = path.join(RESULTS, "shots", `${test.name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").toLowerCase().slice(0, 40)}-${name}.jpg`), o = { url, options, Grammar, folder: HERE, say, patience }; ran++;
-      const tries = [await runTest(browser, test, { ...o, shots, states })]; // falhou? repete, para saber se é a sério
+      let first = await runTest(browser, test, { ...o, shots, states, desk }); if (!first.ok && first.again) first = await runTest(browser, test, { ...o, shots, states }); const tries = [first]; // falhou? repete, para saber se é a sério
       while (!tries.at(-1).ok && tries.length < 3 && failed.size < 4 && !(tries.length === 2 && tries[0].step === tries[1].step && tries[0].why === tries[1].why)) tries.push(await runTest(browser, test, o));
       if (tries[0].ok && tries[0].met.length) { met.push(...tries[0].met.map(f => ({ ...f, after: test.name }))); delete last[key]; continue; }
       if (tries[0].ok) { await keep(key, def, tries[0].urls); continue; }
