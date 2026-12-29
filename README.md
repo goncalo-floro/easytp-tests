@@ -9,8 +9,9 @@ Uma ferramenta para o [Easy Templates](https://github.com/goncalo-floro/easy_tem
 ## O que traz
 
 - **Testes sem programar:** "carregar em Jogar, tem de se ver Nível 1". Vês os passos num site a fingir antes de os levares.
-- **Todas as páginas confirmadas, sem escreveres nada:** ligações partidas, erros, imagens, telemóvel, contraste no claro e no escuro, textos por preencher ou traduzir, botões sem nome.
+- **Todas as páginas confirmadas, sem escreveres nada:** ligações partidas, erros, imagens, telemóvel, contraste no claro e no escuro, textos por preencher, por traduzir ou noutra língua, botões que não fazem nada, menus que não abrem ou não fecham.
 - **Respostas curtas:** o passo que falhou, o que se viu, o mais parecido, e um recorte da imagem.
+- **Diz se os teus testes são fracos:** `prove` estraga o site de propósito, uma coisa de cada vez, e mostra os estragos em que nenhum teste reparou.
 - **Só o que mudou:** o resto não se repete.
 - **Falhou a sério, ou só às vezes?** Repete sozinho e diz qual é.
 - **GitHub já ligado:** a cada push, no Chrome, no Firefox e no motor do Safari.
