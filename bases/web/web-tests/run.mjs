@@ -122,6 +122,8 @@ async function main() {
   for (const name of browsers) {
     let browser; try { browser = await launch(kit, name); } catch (e) { close(); stop(e.message.split("\n").slice(0, 3).join("\n")); }
     const queue = tests.filter(t => !t.browsers || t.browsers.includes(name));
+    // numa máquina fria, a primeira página que um browser desenha demora segundos (sobretudo no Safari): isso não conta como falha
+    if (queue.length && (process.env.CI || name !== "chromium")) { const ctx = await context(browser, options), page = await ctx.newPage(); await page.goto(url, { timeout: 20000 }).then(() => page.screenshot({ timeout: 20000 })).catch(() => { /* se houver mesmo um problema, os testes dizem qual */ }); await ctx.close(); }
     await Promise.all(Array.from({ length: workers }, async () => { const desk = {}; for (let test; test = queue.shift();) {
       const key = `${name} ${test.name}`, def = JSON.stringify(test.do); if (!words && await same(key, def)) { old++; continue; }
       const shots = path.join(RESULTS, "shots", `${test.name.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w]+/g, "-").replace(/^-|-$/g, "").toLowerCase().slice(0, 40)}-${name}.jpg`), o = { url, options, Grammar, folder: HERE, say, patience }; ran++;

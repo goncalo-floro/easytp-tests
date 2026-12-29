@@ -2,7 +2,7 @@
   "easytp": 1,
   "id": "tests",
   "name": { "pt": "Testes", "en": "Tests" },
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": {
     "pt": "Testa o teu site sozinho, a partir de uma lista curta, e diz em poucas linhas o que falhou.",
     "en": "Test your website by itself, from a short list, and hear what failed in a few lines."

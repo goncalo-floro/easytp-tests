@@ -1,6 +1,6 @@
 {
   "name": "easytp-tests",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Test any website from one short JSON list, with answers a few lines long",
   "repository": "github:goncalo-floro/easytp-tests",
   "homepage": "https://goncalo-floro.github.io/easytp-tests/",
