@@ -70,6 +70,7 @@ export function look() {
     const out = [], paper = matchMedia("(prefers-color-scheme: dark)").matches && /dark/.test(getComputedStyle(document.documentElement).colorScheme) ? [18, 18, 18, 1] : [255, 255, 255, 1];
     const busy = all("img, video, canvas, iframe, svg").filter(seen).map(e => [e, e.getBoundingClientRect()]).filter(([, r]) => r.width > 60 && r.height > 40);
     for (const e of texts(document)) {
+      if (/^[\s.·•|_-]*$/.test(e.innerText ?? e.textContent)) continue; // pontinhos e traços são enfeite
       if (!seen(e) || e.closest("[aria-hidden=true], :disabled, svg, option")) continue;
       const s = getComputedStyle(e), r = e.getBoundingClientRect(); let back = [0, 0, 0, 0], sure = s.backgroundClip !== "text" && s.webkitTextFillColor === s.color;
       for (let p = e; p && sure; p = p.parentElement ?? p.getRootNode().host) { const c = getComputedStyle(p); if (c.backgroundImage !== "none" || +c.opacity < 1 || c.mixBlendMode !== "normal" || c.filter !== "none") sure = false; back = over(back, rgba(c.backgroundColor)); if (back[3] > .99) break; if (/absolute|fixed|sticky/.test(c.position) || ["::before", "::after"].some(x => getComputedStyle(p, x).position === "absolute" && getComputedStyle(p, x).content !== "none")) sure = false; }
