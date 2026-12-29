@@ -12,7 +12,7 @@ import { ci } from "./bases/web/web-tests/engine/ci.mjs";
 const ROOT = path.dirname(fileURLToPath(import.meta.url)), BASE = path.join(ROOT, "bases", "web"), TOOL = JSON.parse(readFileSync(path.join(ROOT, "tool.json"), "utf8"));
 const portuguese = /^pt/i.test(process.env.LC_ALL || process.env.LANG || Intl.DateTimeFormat().resolvedOptions().locale), say = (pt, en) => portuguese ? pt : en, stop = text => { console.error(text); process.exit(1); };
 function load(file) {
-  let list; try { list = JSON.parse(readFileSync(file, "utf8")); } catch (e) { stop(`${file}: ${e.message}`); }
+  let list; try { list = JSON.parse(readFileSync(file, "utf8").replace(/^\uFEFF/, "")); } catch (e) { stop(`${file}: ${e.message}`); }
   const wrong = Grammar.problems(list); if (wrong.length) stop(wrong.map(p => Grammar.explain(p, say)).join("\n"));
   return list;
 }

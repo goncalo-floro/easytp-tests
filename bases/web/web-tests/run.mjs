@@ -39,7 +39,7 @@ ${me} short f.log shortens a log (or whatever comes through |)
 
 function load() {
   const file = path.join(HERE, "tests.json"); let list;
-  try { list = JSON.parse(readFileSync(file, "utf8")); } catch (e) { stop(`tests.json: ${e.message}`); }
+  try { list = JSON.parse(readFileSync(file, "utf8").replace(/^\uFEFF/, "")); } catch (e) { stop(`tests.json: ${e.message}`); }
   if (["pt", "en"].includes(list?.speak)) speak = list.speak;
   const wrong = Grammar.problems(list); if (wrong.length) stop(wrong.map(p => Grammar.explain(p, say)).join("\n"));
   return { ...list, ...(list.tests && { tests: list.tests.flatMap(Grammar.expand) }) };
