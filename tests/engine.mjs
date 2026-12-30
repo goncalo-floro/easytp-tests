@@ -59,5 +59,5 @@ ok("o que só falha às vezes não pára nada, mas diz");
 
 r = node(path.join(ROOT, "tests.mjs"), "new", good.at); assert.equal(r.code, 1); assert.match(r.text, /já tem testes/);
 const mine = readFileSync(path.join(good.at, "web-tests/tests.json"), "utf8"); assert.equal(node(path.join(ROOT, "tests.mjs"), "update", good.at).code, 0); assert.equal(readFileSync(path.join(good.at, "web-tests/tests.json"), "utf8"), mine);
-r = node(path.join(ROOT, "tests.mjs"), "help"); assert.match(r.text, /tests\.json/);
+r = node(path.join(ROOT, "tests.mjs"), "help", "guide"); assert.match(r.text, /tests\.json/);
 ok("comando");

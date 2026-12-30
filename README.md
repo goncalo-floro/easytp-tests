@@ -29,8 +29,9 @@ NÃO ESTÁ BEM: 4/5 testes, 6 páginas, chromium, 8 s
 ## Usar
 
 ```bash
-easytp install goncalo-floro/easytp-tests
+easytp install tests
 easytp tests                     # abre a interface
+easytp help tests                     # os comandos todos
 ```
 
 Ou sem a app, na pasta do teu projeto:

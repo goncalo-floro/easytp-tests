@@ -2,11 +2,26 @@
   "easytp": 1,
   "id": "tests",
   "name": { "pt": "Testes", "en": "Tests" },
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": {
     "pt": "Testa o teu site sozinho, a partir de uma lista curta, e diz em poucas linhas o que falhou.",
     "en": "Test your website by itself, from a short list, and hear what failed in a few lines."
   },
   "bases": { "web": { "pt": "Site ou página web", "en": "Website or web page" } },
-  "options": {}
+  "options": {},
+  "can": [
+    {"pt": "Testar qualquer site: clicar, escrever e ver o que aparece", "en": "Test any website: click, type and see what appears"},
+    {"pt": "Encontrar ligações partidas, erros e problemas no telemóvel", "en": "Find broken links, errors and problems on phones"},
+    {"pt": "Correr em Chrome, Firefox e Safari", "en": "Run in Chrome, Firefox and Safari"},
+    {"pt": "Correr sozinho no GitHub em cada mudança", "en": "Run by itself on GitHub on every change"},
+    {"pt": "Encurtar registos compridos até ao que interessa", "en": "Shorten long logs down to what matters"}
+  ],
+  "commands": {
+    "new": {"use": {"pt": "[TESTES.json] PASTA", "en": "[TESTS.json] FOLDER"}, "about": {"pt": "Juntar testes a um site que já existe", "en": "Add tests to a website that already exists"}, "first": true, "more": {"pt": "Depois, dentro da pasta do site: node web-tests/run.mjs", "en": "Then, inside the website's folder: node web-tests/run.mjs"}, "options": {"--no-github": {"about": {"pt": "Sem os testes automáticos no GitHub", "en": "Without the automatic tests on GitHub"}}}, "examples": [{"pt": "new \"O meu site\"", "en": "new \"My site\""}, {"pt": "new tests.json \"O meu site\"", "en": "new tests.json \"My site\""}]},
+    "check": {"use": {"pt": "TESTES.json", "en": "TESTS.json"}, "about": {"pt": "Dizer o que está mal na lista", "en": "Say what is wrong in the list"}, "examples": ["check tests.json"]},
+    "update": {"use": {"pt": "PASTA", "en": "FOLDER"}, "about": {"pt": "Levar o motor novo, sem mexer nos teus testes", "en": "Get the new engine, without touching your tests"}, "examples": [{"pt": "update \"O meu site\"", "en": "update \"My site\""}]},
+    "ci": {"use": {"pt": "[PASTA]", "en": "[FOLDER]"}, "about": {"pt": "Esperar pelo GitHub e dizer só o que falhou", "en": "Wait for GitHub and say only what failed"}, "more": {"pt": "Vê os testes do último commit.", "en": "It looks at the tests of the last commit."}, "examples": ["ci ."]},
+    "short": {"use": {"pt": "[FICHEIRO]", "en": "[FILE]"}, "about": {"pt": "Encurtar um registo comprido", "en": "Shorten a long log"}, "examples": [{"pt": "short registo.txt", "en": "short log.txt"}]},
+    "example": {"use": "", "about": {"pt": "Mostrar uma lista, para começares", "en": "Print a list to start from"}, "first": true, "examples": ["example > tests.json"]}
+  }
 }
