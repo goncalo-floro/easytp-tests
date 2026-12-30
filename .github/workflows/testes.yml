@@ -37,7 +37,9 @@ jobs:
         run: node making/lang.mjs
       - name: A versão é a mesma nos dois sítios
         run: test "$(jq -r .version tool.json)" = "$(jq -r .version package.json)"
-      - run: cd "$(mktemp -d)" && npm init -y >/dev/null && npm install --no-audit --no-fund playwright@^1.66.1 && npx playwright install --with-deps chromium firefox webkit
+      # às vezes o GitHub fica parado a meio disto: ao fim de 5 minutos tenta outra vez
+      - run: |
+          cd "$(mktemp -d)" && npm init -y >/dev/null && npm install --no-audit --no-fund playwright@^1.66.1 && for n in 1 2 3; do timeout 300 npx playwright install --with-deps chromium firefox webkit && exit 0; sleep 10; done; exit 1
       - run: node tests/engine.mjs
       - name: A ferramenta testa-se a si própria
         run: sh tests/own.sh all
