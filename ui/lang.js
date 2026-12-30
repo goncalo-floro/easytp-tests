@@ -3,6 +3,8 @@
 // Português: [espanhol, francês, alemão]. Falta uma? Aparece em inglês, e node making/lang.mjs diz qual é.
 globalThis.LANGS = ["es", "fr", "de"];
 globalThis.TEXTS = {
+  "chegou ao fim": ["llegó al final", "arrivé au bout", "am Ziel"],
+  "passos": ["pasos", "étapes", "Schritte"],
   "Email": ["Correo", "E-mail", "E-Mail"],
   "Loja": ["Tienda", "Boutique", "Laden"],
   "Modo escuro": ["Modo oscuro", "Mode sombre", "Dunkler Modus"],
@@ -139,7 +141,7 @@ globalThis.TEXTS = {
   "Botões que não fazem nada e menus que não fecham": ["Botones que no hacen nada y menús que no se cierran", "Boutons qui ne font rien et menus qui ne se ferment pas", "Knöpfe ohne Wirkung und Menüs, die nicht schließen"],
   "carregar em “Mostrar telefone” não faz nada": ["pulsar “Mostrar teléfono” no hace nada", "cliquer sur « Afficher le téléphone » ne fait rien", "ein Klick auf „Telefon anzeigen“ bewirkt nichts"],
   "Em todas as páginas, sem escreveres nada": ["En todas las páginas, sin escribir nada", "Sur toutes les pages, sans rien écrire", "Auf allen Seiten, ohne dass du etwas schreibst"],
-  "Anda pelo site todo a partir do início. Por baixo de cada uma está o que diz quando encontra um problema.": ["Recorre todo el sitio desde el inicio. Debajo de cada una está lo que dice cuando encuentra un problema.", "Il parcourt tout le site depuis l'accueil. Sous chacune, tu vois ce qu'il dit quand il trouve un problème.", "Geht die ganze Website ab der Startseite durch. Darunter steht jeweils, was bei einem Problem gemeldet wird."],
+  "Anda pelo site todo a partir do início. A amarelo está o que diz quando encontra um problema.": ["Recorre todo el sitio desde el inicio. En amarillo está lo que dice cuando encuentra un problema.", "Il parcourt tout le site depuis le début. En jaune, ce qu'il dit quand il trouve un problème.", "Geht die ganze Website vom Anfang an durch. In Gelb steht, was gemeldet wird, wenn ein Problem auftaucht."],
   "Não ligar a mensagens que tenham": ["Ignorar mensajes que contengan", "Ignorer les messages qui contiennent", "Meldungen ignorieren, die enthalten"],
   "Descobrir sozinho": ["Descubrirlo solo", "Trouver tout seul", "Selbst herausfinden"],
   "Serve para quase todos: usa o npm run build, se houver, ou a pasta do index.html.": ["Sirve para casi todos: usa npm run build, si existe, o la carpeta del index.html.", "Convient presque toujours : utilise npm run build s'il existe, ou le dossier de index.html.", "Passt fast immer: nutzt npm run build, falls vorhanden, oder den Ordner mit index.html."],

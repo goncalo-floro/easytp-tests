@@ -5,8 +5,10 @@ function refresh() {
   settle();
   for (const tab of document.querySelectorAll("[role=tab]")) { const on = tab.id === `tab-${App.tab}`; tab.setAttribute("aria-selected", String(on)); tab.tabIndex = on ? 0 : -1; }
   const panel = $("panel"), y = panel.scrollTop; panel.className = App.tab; panel.setAttribute("aria-labelledby", `tab-${App.tab}`); idle = () => {};
-  panel.replaceChildren(...PANELS[App.tab]().filter(Boolean)); panel.scrollTop = y; buttons();
+  panel.replaceChildren(...PANELS[App.tab]().filter(Boolean)); panel.scrollTop = y; buttons(); train();
 }
+/** O comboio está sempre na estação da aba aberta. */
+function train() { const tab = $(`tab-${App.tab}`), t = $("train"); if (!tab) return; const x = tab.getBoundingClientRect(), h = tab.closest("header").getBoundingClientRect(), to = Math.round(x.left - h.left + x.width / 2); t.classList.toggle("back", to < (train.last ?? to)); train.last = to; t.style.translate = `calc(${to}px - 50%) 0`; }
 function go(tab) { App.tab = tab; $("panel").scrollTop = 0; refresh(); if (go.ready) Tutorial.visit(); }
 const fresh = () => ({ speak: lang === "pt" ? "pt" : "en", ...(lang === "pt" && { language: "pt-PT" }), tests: IDEAS().slice(0, 2).map(([name, steps]) => ({ name, do: [...steps] })) });
 function open(list) { App.past = App.list ? [App.last] : []; Object.assign(App, { list, tab: "tests", test: 0, future: [] }); list.tests ??= []; App.last = snapshot(); refresh(); save(); }
@@ -59,5 +61,6 @@ easytp.ready.then(({ lang: wanted, draft }) => {
   let saved = null; try { const d = draft && JSON.parse(draft); if (d?.list && Array.isArray(d.list.tests)) saved = d; } catch { /* um rascunho estragado não impede de começar */ }
   App.list = saved?.list ?? fresh(); App.last = snapshot(); document.body.classList.add("ready"); refresh();
   Tutorial.setup({ button: $("help"), lang, key: "tests-tutorial", page: () => App.tab, steps: tutorialSteps, seen: saved?.seen, save: () => { if (App.list) save(); }, blocked: () => false, changed: on => { if (!on) notice(L("Tutorial desligado. Liga-o outra vez quando quiseres.", "Tutorial off. Turn it on again whenever you like.")); } });
+  new ResizeObserver(train).observe(document.querySelector("header")); document.fonts?.ready.then(train); setTimeout(() => $("train").classList.add("moves"), 100);
   go.ready = true; Tutorial.visit();
 });

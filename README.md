@@ -2,7 +2,7 @@
 
 Uma ferramenta para o [Easy Templates](https://github.com/goncalo-floro/easy_templates) que testa o teu site sozinha. Dizes o que tem de funcionar numa lista curta, e ela diz em poucas linhas o que falhou. Serve para pessoas, e para uma IA gastar menos.
 
-### [▶ Abrir os Testes](https://goncalo-floro.github.io/easytp-tests/)
+### [▶ Abrir os Testes](https://goncalo-floro.github.io/easytp-tests/) · [Instalar no Claude](https://claude.ai/customize/plugins/id/9c4d181d-244e-4f7d-9ed6-ecfb9067162c%40anthropic-plugin-directory?via=directory)
 
 ![Cada teste é uma linha, e cada passo uma estação](demo/interface.png)
 
