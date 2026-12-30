@@ -36,10 +36,10 @@ Each step waits by itself. A thing is the text people see, the name of a field, 
 | Steps | |
 |---|---|
 | `open /a.html` `reload` `back` | starts at `/` |
-| `click X` `double X` `hover X` `check X` `uncheck X` `press Enter` | |
+| `click X` `double X` `hover X` `check X` `uncheck X` `press Enter` `hold ArrowRight 0.5` (seconds; also `Shift+ArrowUp 1`) | |
 | `type Field = text` `choose Field = option` `upload Field = file.png` `drag A -> B` `drag A by 80 0` | |
 | `see Text` `gone Text` `see #total = 12 €` `count .card = 3` `list .card h2 = One \| Two` (only these, in this order) `on Send` `off Send` (can or can't be used) `title Shop` `address /en/` | each test needs one |
-| `phone` `computer` `dark` `light` `language en` `frame #game` (`frame` to leave) | |
+| `phone` (as the first step, clicks are real touches) `computer` `dark` `light` `language en` `frame #game` (`frame` to leave) | |
 | `js expression` | must be true. Only when no other step does it |
 
 ## What makes tests good

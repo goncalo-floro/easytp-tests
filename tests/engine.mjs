@@ -20,6 +20,12 @@ const log = ["Installing dependencies", ...Array.from({ length: 900 }, (_, i) =>
 assert.match(little, /ui\.py", line 77/); assert.match(little, /AssertionError: \(1, 2\)/); assert.doesNotMatch(little, /site-packages|progress/); assert.ok(little.length < 400, little);
 ok("gramática e registos");
 
+assert.deepEqual(Grammar.problems({ tests: [{ name: "a", do: ["hold", "see x"] }, { name: "b", do: ["hold ArrowRight 0.5", "see x"] }] }).length, 1);
+{ const keys = site("good", { tests: [
+  { name: "Tecla premida", do: ["open /", "js window.t = 0, addEventListener('keydown', () => window.a ??= Date.now()), addEventListener('keyup', () => window.t = Date.now() - window.a), true", "hold ArrowRight 0.4", "js window.t > 300 && window.t < 1500"] },
+  { name: "Dedo", do: ["phone", "open /", "js addEventListener('pointerdown', e => window.kind = e.pointerType, true), true", "click Enviar", "js window.kind === 'touch'"] }
+] }, "keys"), r = keys.run("--browser", "chromium"); assert.equal(r.code, 0, r.text); ok("tecla premida e dedo"); }
+
 const good = site("good", { tests: [
   { name: "Enviar", do: ["type Email = ana@x.pt", "choose País = França", "check Quero novidades", "click Enviar", "see #ok = Obrigado, ana@x.pt (fr) com novidades", "see Email = ana@x.pt"] },
   { name: "Menu", do: ["click Sobre in #menu", "address /sobre", "title sobre a loja", "see 1998", "back", "see h1 = Loja de chá", "address /index.html"] },

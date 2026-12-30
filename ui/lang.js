@@ -3,6 +3,7 @@
 // Português: [espanhol, francês, alemão]. Falta uma? Aparece em inglês, e node making/lang.mjs diz qual é.
 globalThis.LANGS = ["es", "fr", "de"];
 globalThis.TEXTS = {
+  "Manter a tecla (segundos)": ["Mantener la tecla (segundos)", "Maintenir la touche (secondes)", "Taste halten (Sekunden)"],
   "chegou ao fim": ["llegó al final", "arrivé au bout", "am Ziel"],
   "passos": ["pasos", "étapes", "Schritte"],
   "Email": ["Correo", "E-mail", "E-Mail"],

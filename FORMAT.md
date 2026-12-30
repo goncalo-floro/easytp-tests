@@ -34,7 +34,8 @@ Each step is one word and then what it is about: the text people see, the name o
 | `type Email = ana@example.com` | writes in a field |
 | `choose Country = Portugal` | picks an option of a list |
 | `check I agree`, `uncheck I agree` | a box to tick |
-| `press Enter`, `upload Resume = cv.pdf` | the keyboard, and a file next to the tests |
+| `press Enter`, `hold ArrowRight 0.5` | a key, and a key held for some seconds |
+| `upload Resume = cv.pdf` | a file next to the tests |
 | `drag Piece -> Box`, `drag Piece by 80 0` | drags onto something, or by a distance |
 | `see Level 1` | the text must be there, as whole words |
 | `see #total = 12 €`, `see Email = ana@example.com` | something must have exactly that text or value |
