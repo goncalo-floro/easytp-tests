@@ -57,7 +57,7 @@ easytp.ready.then(({ lang: wanted, draft }) => {
   $("tabs").replaceChildren(...ids.map(id => button(TABS()[id], () => go(id), "", { role: "tab", id: `tab-${id}`, "aria-controls": "panel", onkeydown: event => { const by = { ArrowRight: 1, ArrowLeft: -1 }[event.key]; if (by) { const next = ids[(ids.indexOf(id) + by + ids.length) % ids.length]; go(next); $(`tab-${next}`).focus(); } } })));
   for (const [id, text] of Object.entries({ undo: L("Desfazer", "Undo"), redo: L("Refazer", "Redo"), file: L("Abrir ou recomeçar", "Open or start over"), help: L("Tutorial", "Tutorial"), create: L("Exportar", "Export") })) $(id).append(text);
   $("undo").onclick = undo; $("redo").onclick = redo; $("file").onclick = openFile; $("create").onclick = create;
-  addEventListener("keydown", event => { if ((event.ctrlKey || event.metaKey) && ["z", "y"].includes(event.key.toLowerCase())) { event.preventDefault(); event.key.toLowerCase() === "y" || event.shiftKey ? redo() : undo(); } });
+  Keys.setup({ undo, redo });
   let saved = null; try { const d = draft && JSON.parse(draft); if (d?.list && Array.isArray(d.list.tests)) saved = d; } catch { /* um rascunho estragado não impede de começar */ }
   App.list = saved?.list ?? fresh(); App.last = snapshot(); document.body.classList.add("ready"); refresh();
   Tutorial.setup({ button: $("help"), lang, key: "tests-tutorial", page: () => App.tab, steps: tutorialSteps, seen: saved?.seen, save: () => { if (App.list) save(); }, blocked: () => false, changed: on => { if (!on) notice(L("Tutorial desligado. Liga-o outra vez quando quiseres.", "Tutorial off. Turn it on again whenever you like.")); } });
